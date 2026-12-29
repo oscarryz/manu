@@ -1,12 +1,12 @@
-// Does what the pages ask for: publishing a draft, and copying the site's own files. The token never leaves here.
+// Does what the pages ask for: publishing a draft, and making the whole site again. The token never leaves here.
 import { getConfig } from './config.js';
 import { commit } from './github.js';
-import { publish } from './publish.js';
+import { allPages, publish } from './publish.js';
 
 // An entry needs these to look right. They are published with every entry.
 const STYLES = ['css/main.css', 'js/entries.js'];
 
-// Everything else the site uses. "Sync Assets" publishes these too. About me isn't here: it's edited on the site.
+// Everything else the site uses. "Rebuild Site" publishes these too, and every entry. About me isn't here: it's edited on the site.
 const ASSETS = [
   'css/all.css',
   'img/favicon.ico',
@@ -17,9 +17,12 @@ const ASSETS = [
 
 const actions = {
   PUBLISH: async ({ draft }) => publish(await getConfig(), draft, await bundled(STYLES)),
-  SYNC_ASSETS: async () => {
+  REBUILD: async () => {
     const files = await bundled([...STYLES, ...ASSETS]);
-    await commit(await getConfig(), 'Sync assets', () => files);
+    await commit(await getConfig(), 'Rebuild site', async site => {
+      files.push(...allPages(JSON.parse(await site.read('feed.json'))));
+      return files;
+    });
     return { total: files.length };
   },
 };

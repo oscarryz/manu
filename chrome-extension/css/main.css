@@ -177,6 +177,19 @@ h1 {
     clear: both;
 }
 
+/* The date, under the title */
+.content > time {
+    display: block;
+    margin-bottom: 2rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--color-secondary);
+    opacity: 0.7;
+}
+.content > h1:has(+ time) {
+    margin-bottom: 0.6rem;
+}
+
 /* Photos: across the text, or to one side with the words around them */
 .content img {
     display: block;
@@ -209,19 +222,19 @@ h1 {
 }
 
 /* Only photos, with or without a title: as large as the window allows */
-.content:has(> img):not(:has(> :not(h1, img, .empty))) {
+.content:has(> img):not(:has(> :not(h1, img, time, .empty))) {
     max-width: none;
 }
-.content:has(> img):not(:has(> :not(h1, img, .empty))) > h1 {
+.content:has(> img):not(:has(> :not(h1, img, time, .empty))) > :is(h1, time) {
     text-align: center;
 }
-.content:has(> img):not(:has(> :not(h1, img, .empty))) > img {
+.content:has(> img):not(:has(> :not(h1, img, time, .empty))) > img {
     float: none;
     width: auto;
     max-height: 78vh;
     margin: 2rem auto;
 }
-.content:has(> img):not(:has(> :not(h1, img, .empty))) > h1 ~ img {
+.content:has(> img):not(:has(> :not(h1, img, time, .empty))) > h1 ~ img {
     max-height: 66vh;
 }
 
@@ -248,6 +261,48 @@ h1 {
     margin-top: 20px;
     margin-bottom: 20px;
 }
+/* The list by year: the title, dots, and the day. It's a page of its own (entries.html), inside a frame. */
+body:has(> .entries-list) {
+    margin: 0;
+    padding: 0;
+}
+.entries-list h2 {
+    margin: 2rem 0 0.5rem;
+    font-size: 1.3125rem;
+}
+.entries-list ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.entries-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0.3rem 0;
+    line-height: 1.4;
+}
+.entries-list li::before {
+    content: "";
+    order: 1;
+    flex: 1;
+    min-width: 1rem;
+    border-bottom: 1px dotted var(--color-secondary);
+    opacity: 0.4;
+}
+.entries-list time {
+    order: 2;
+    font-size: 1rem;
+    white-space: nowrap;
+    color: var(--color-secondary);
+    opacity: 0.7;
+}
+@media (max-width: 520px) {
+    .entries-list li::before {
+        border: none;
+    }
+}
+
 .toolbar {
     max-width: 40rem;
     margin: 0 auto; /* Centers the toolbar container */

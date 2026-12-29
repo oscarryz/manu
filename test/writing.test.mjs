@@ -7,7 +7,7 @@ const WALKS = '/walks.html';
 const CTRL = process.platform === 'darwin' ? 4 : 2;      // Cmd on a Mac
 const clean = html => html.replace(/ ?(ProseMirror-\w+|empty|gone)/g, '').replace(/ class=""| data-ghost="[^"]*"| contenteditable="\w+"| draggable="\w+"/g, '').replace(/<p><br><\/p>$/, '');
 const startNew = async p => { await p.open(WALKS + '#new'); };
-const body = async p => clean(await p.html()).replace(/^<h1>.*?<\/h1>/, '').replace(/<p><br class="[^"]*"><\/p>$|<p><br><\/p>$/, '');
+const body = async p => clean(await p.html()).replace(/^<h1>.*?<\/h1>/, '').replace(/<time.*?<\/time>/, '').replace(/<p><br class="[^"]*"><\/p>$|<p><br><\/p>$/, '');
 
 browserTest('looking changes nothing', async p => {
   await p.open(WALKS);

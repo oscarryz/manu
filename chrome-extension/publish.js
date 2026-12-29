@@ -28,11 +28,12 @@ export async function publish(config, draft, styles) {
     });
 
     entry = {
-      id: crypto.randomUUID(), date_published: now, ...old,
+      id: crypto.randomUUID(), date_published: here(new Date(now)), ...old,
       title: draft.title, content_html, date_modified: now, url: `${config.siteUrl}/${page}`,
     };
-    const files = [...photos, ...styles, { path: page, text: entryPage(entry) }];
-    if (draft.path && !old) return files;                // a page on its own, such as About me: not in the feed or the list
+    const alone = !!draft.path && !old;                  // such as About me: not in the feed or the list
+    const files = [...photos, ...styles, { path: page, text: entryPage(entry, alone) }];
+    if (alone) return files;
     if (old) feed.items[at] = entry; else feed.items.unshift(entry);
     return [
       ...files,
@@ -42,6 +43,18 @@ export async function publish(config, draft, styles) {
     ];
   });
   return { path: new URL(entry.url).pathname, date: now, html: entry.content_html };
+}
+
+// Every entry and the list, made again from the feed. For when pages.js changes.
+export const allPages = feed => [
+  ...feed.items.map(i => ({ path: new URL(i.url).pathname.slice(1), text: entryPage(i) })),
+  { path: 'entries.html', text: entriesList(feed.items) },
+];
+
+// The same moment, written with the local time: 2026-12-29T23:50:31.353+01:00
+function here(date) {
+  const min = -date.getTimezoneOffset(), two = n => String(Math.trunc(Math.abs(n))).padStart(2, '0');
+  return new Date(+date + min * 60_000).toISOString().slice(0, -1) + (min < 0 ? '-' : '+') + two(min / 60) + ':' + two(min % 60);
 }
 
 const slug = title => title.normalize('NFD').toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/[\s-]+/g, '-') || 'entry';

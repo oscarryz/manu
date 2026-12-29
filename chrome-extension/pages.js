@@ -2,8 +2,17 @@
 
 const escape = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
+// A date is shown as the day it was where the entry was written: that's what "2020-08-23T19:11:02-05:00" starts with.
+const show = (date, style) => new Date(date.slice(0, 10)).toLocaleDateString('en-GB', { timeZone: 'UTC', ...style });
+const newestFirst = (a, b) => new Date(b.date_published) - new Date(a.date_published);
+
 // data-modified lets the editor know when a new version has reached the site.
-export function entryPage({ title, content_html, date_modified }) {
+// Entries say when they were written. A page on its own, such as About me, says the month it was last edited.
+export function entryPage({ title, content_html, date_published, date_modified }, alone = false) {
+  const date = alone
+    ? `<time datetime="${date_modified.slice(0, 10)}">${show(date_modified, { month: 'long', year: 'numeric' })}</time>`
+    : `<time datetime="${date_published.slice(0, 10)}">${show(date_published, { day: 'numeric', month: 'long', year: 'numeric' })}</time>`;
+  const words = content_html.startsWith('<h1') ? content_html.replace('</h1>', '</h1>' + date) : content_html + date;
   return `<!doctype html>
 <html lang="en" data-theme="dark">
     <head>
@@ -29,7 +38,7 @@ export function entryPage({ title, content_html, date_modified }) {
             <header class="header"></header>
             <main class="main" data-modified="${date_modified}">
                 <div class="big-title">${escape(title)}</div>
-                <div id="context-text" class="content">${content_html}</div>
+                <div id="context-text" class="content">${words}</div>
             </main>
             <div class="entries">
                 <div id="entries-filter" class="entries-filter">Other entries</div>
@@ -49,7 +58,11 @@ export function entryPage({ title, content_html, date_modified }) {
 }
 
 export function entriesList(items) {
-  const lis = items.map(i => `            <li><a href="${new URL(i.url).pathname}" target="_parent" class="archive-link">${escape(i.title)}</a></li>`);
+  const years = Map.groupBy([...items].sort(newestFirst), i => i.date_published.slice(0, 4));
+  const lists = [...years].map(([year, list]) => `        <h2>${year}</h2>
+        <ul>
+${list.map(i => `            <li><a href="${new URL(i.url).pathname}" target="_parent" class="archive-link">${escape(i.title)}</a><time datetime="${i.date_published.slice(0, 10)}">${show(i.date_published, { day: 'numeric', month: 'short' })}</time></li>`).join('\n')}
+        </ul>`);
   return `<html data-theme="dark">
     <head>
         <meta charset="UTF-8" />
@@ -63,9 +76,7 @@ export function entriesList(items) {
         </script>
     </head>
     <div id="entries-list" class="entries-list">
-        <ul>
-${lis.join('\n')}
-        </ul>
+${lists.join('\n')}
     </div>
 </html>`;
 }

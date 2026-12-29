@@ -57,6 +57,7 @@ const LINES = 'p, h2, h3, h4, h5, h6', endsInBreak = n => n.lastChild?.nodeName 
 
 function read(html) {
   const body = new DOMParser().parseFromString(html, 'text/html').body, first = body.firstElementChild;
+  body.querySelectorAll('time').forEach(n => n.remove());   // the date isn't part of the words: see ghosts
   if (!body.querySelector('h1') && first?.tagName === 'H2' && first.textContent === document.title) {   // two old entries
     const h = inert.createElement('h1');
     h.append(...first.childNodes);
@@ -178,6 +179,8 @@ let key = '', draft = null, base, clean = '';            // clean: the published
 let timer = 0, saving = Promise.resolve(), failed = false, visit = 0;
 const isNew = () => location.hash === '#new';
 
+// The date readers see, shown while editing too, but not part of what is edited.
+const published = content.querySelector('time'), today = el('time', '', { textContent: new Date().toLocaleDateString('en-GB', { dateStyle: 'long' }) });
 const ghosts = ({ doc }) => {
   const out = [], first = doc.firstChild, last = doc.lastChild, title = first.textContent, words = doc.textContent !== title;
   let photos = false;
@@ -186,6 +189,8 @@ const ghosts = ({ doc }) => {
   const add = (from, to, text) => out.push(Decoration.node(from, to, whisperOn ? { class: 'empty', 'data-ghost': text } : { class: 'empty gone' }));
   if (!title) add(0, first.nodeSize, 'Title');
   if (blankNode(last) && !words && doc.childCount <= (photos ? Infinity : 2)) add(doc.content.size - last.nodeSize, doc.content.size, 'Write something');
+  const date = isNew() ? today : published;
+  if (date) out.push(Decoration.widget(photos && !title ? doc.content.size : first.nodeSize, () => date.cloneNode(true), { side: -1, ignoreSelection: true, key: date.textContent }));
   return DecorationSet.create(doc, out);
 };
 
