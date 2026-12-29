@@ -1,31 +1,33 @@
 {
   "manifest_version": 3,
   "name": "Manu Blog Editor",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Edit your manu blog directly from the browser",
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "type": "module"
   },
-  "permissions": ["storage"],
+  "permissions": ["storage", "unlimitedStorage"],
   "host_permissions": [
     "https://www.oscarryz.com/*",
     "https://oscarryz.com/*",
-    "https://api.github.com/repos/oscarryz/manu/contents/*"
+    "https://api.github.com/*"
   ],
   "content_scripts": [
     {
       "matches": ["https://www.oscarryz.com/*", "https://oscarryz.com/*"],
-      "js": ["content-script.js"]
+      "css": ["editor/editor.css"],
+      "js": ["third_party/prosemirror.js", "editor/editor.js"]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["css/main.css"],
+      "matches": ["https://www.oscarryz.com/*", "https://oscarryz.com/*"]
     }
   ],
   "action": {
     "default_popup": "popup/popup.html",
     "default_title": "Manu Blog Editor"
-  },
-  "web_accessible_resources": [
-    {
-      "resources": ["editor/editor.html"],
-      "matches": ["https://www.oscarryz.com/*", "https://oscarryz.com/*"]
-    }
-  ]
+  }
 }

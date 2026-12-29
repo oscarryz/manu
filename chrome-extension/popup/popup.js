@@ -1,69 +1,29 @@
-const FIELDS = ['token', 'owner', 'repo', 'branch', 'siteUrl'];
-const DEFAULTS = {
-  token: '',
-  owner: 'oscarryz',
-  repo: 'manu',
-  branch: 'gh-pages',
-  siteUrl: 'https://oscarryz.com',
-};
+import { DEFAULTS, getConfig } from '../config.js';
 
+const FIELDS = Object.keys(DEFAULTS);
+const field = name => document.getElementById(name);
 const statusEl = document.getElementById('status');
-const syncBtn = document.getElementById('sync-btn');
+const buttons = [document.getElementById('save-btn'), document.getElementById('sync-btn')];
 
-// Load saved settings
-chrome.storage.sync.get(DEFAULTS, config => {
-  FIELDS.forEach(f => { document.getElementById(f).value = config[f]; });
+const config = await getConfig();
+FIELDS.forEach(f => { field(f).value = config[f]; });
+
+buttons[0].addEventListener('click', async () => {
+  await chrome.storage.sync.set(Object.fromEntries(FIELDS.map(f => [f, field(f).value.trim()])));
+  showStatus('Saved!');
+  setTimeout(() => showStatus(''), 2000);
 });
 
-// Save settings
-document.getElementById('save-btn').addEventListener('click', () => {
-  const config = {};
-  FIELDS.forEach(f => { config[f] = document.getElementById(f).value.trim(); });
-  chrome.storage.sync.set(config, () => {
-    showStatus('Saved!', false);
-    setTimeout(() => { statusEl.textContent = ''; }, 2000);
-  });
+// The background does the work, so it goes on if the popup is closed.
+buttons[1].addEventListener('click', async () => {
+  buttons.forEach(b => { b.disabled = true; });
+  showStatus('Syncing…');
+  const { error, total } = await chrome.runtime.sendMessage({ type: 'SYNC_ASSETS' });
+  showStatus(error ? 'Sync failed: ' + error : `Done! ${total} files synced.`, !!error);
+  buttons.forEach(b => { b.disabled = false; });
 });
 
-// Sync assets — runs in background service worker so popup can be closed
-syncBtn.addEventListener('click', () => {
-  chrome.storage.sync.get(DEFAULTS, config => {
-    if (!config.token) {
-      showStatus('Enter a GitHub token first.', true);
-      return;
-    }
-
-    syncBtn.disabled = true;
-    document.getElementById('save-btn').disabled = true;
-    showStatus('Starting sync…', false);
-
-    // Clear any previous progress then kick off the background sync
-    chrome.storage.local.set({ syncProgress: null }, () => {
-      chrome.runtime.sendMessage({ type: 'SYNC_ASSETS', config }, response => {
-        if (response?.ok === false) {
-          showStatus('Sync failed: ' + response.error, true);
-        }
-        syncBtn.disabled = false;
-        document.getElementById('save-btn').disabled = false;
-      });
-    });
-
-    // Poll storage for progress updates
-    const poll = setInterval(() => {
-      chrome.storage.local.get('syncProgress', ({ syncProgress: p }) => {
-        if (!p) return;
-        if (p.finished) {
-          showStatus('Done! ' + p.total + ' files synced.', false);
-          clearInterval(poll);
-        } else {
-          showStatus(p.done + '/' + p.total + ' — ' + p.file, false);
-        }
-      });
-    }, 150);
-  });
-});
-
-function showStatus(msg, isError) {
+function showStatus(msg, isError = false) {
   statusEl.textContent = msg;
   statusEl.className = isError ? 'error' : '';
 }
