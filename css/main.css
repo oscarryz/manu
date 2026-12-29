@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css?family=Material+Icons|Manuale&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Manuale:ital,wght@0,400;0,500;0,700;1,400;1,700&display=swap");
 
 html[data-theme="dark"] {
     --serif-font: "Manuale";
@@ -28,7 +28,7 @@ html[data-theme="light"] {
 body {
     padding: 0rem 1.5rem 1.5rem;
     line-height: 1.6;
-    font-size: 1.1875rem;
+    font-size: 1.3125rem;
     font-family: var(--serif-font);
     background: var(--color-background);
 }
@@ -41,6 +41,25 @@ blockquote {
     border-left: 3px solid var(--color-selected);
     margin-left: 0;
     margin-right: 0;
+    font-style: italic;
+}
+
+code {
+    font: 0.8em/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    background: var(--color-background-gray);
+    border-radius: 4px;
+    padding: 0.15em 0.35em;
+}
+pre {
+    background: var(--color-background-gray);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    line-height: 1.3;
+    overflow-x: auto;
+}
+pre code {
+    background: none;
+    padding: 0;
 }
 
 a:visited {
@@ -73,6 +92,9 @@ a[class] {
     :root {
         font-size: 1.0625rem;
     }
+    body {
+        font-size: 1.1875rem;
+    }
 }
 
 .archive-link {
@@ -90,6 +112,7 @@ a[class] {
 }
 .header {
     grid-area: editor-toolbar;
+    min-height: 2.4rem;
 }
 
 .big-title {
@@ -97,7 +120,7 @@ a[class] {
     top: 2rem;
     left: -3rem;
     font-size: 10em;
-    font-weight: bold;
+    font-weight: 500;
     color: var(--color-big-title);
     z-index: -1;
     pointer-events: none;
@@ -119,7 +142,6 @@ a[class] {
     color: var(--color-primary);
 }
 
-.ProseMirror p,
 h1,
 h2,
 h3,
@@ -132,17 +154,75 @@ h6,
     line-height: 2.4rem;
     overflow-wrap: break-word;
 }
-h1 {
-    line-height: 3rem;
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-weight: 500;
 }
-
-.ProseMirror p {
-    color: var(--color-secondary);
+h1 {
+    font-size: clamp(2.2rem, 1.4rem + 3.5vw, 3rem);
+    line-height: 1.2;
 }
 .content {
     max-width: 40rem;
     margin: 0 auto;
     width: 100%;
+}
+.content::after {
+    content: "";
+    display: block;
+    clear: both;
+}
+
+/* Photos: across the text, or to one side with the words around them */
+.content img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 2rem auto;
+    border-radius: 2px;
+}
+.content img.left,
+.content img.right {
+    width: 50%;
+    margin-top: 0.6rem;
+    margin-bottom: 1rem;
+}
+.content img.left {
+    float: left;
+    margin-right: 1.5rem;
+}
+.content img.right {
+    float: right;
+    margin-left: 1.5rem;
+}
+@media (max-width: 520px) {
+    .content img.left,
+    .content img.right {
+        float: none;
+        width: auto;
+        margin: 2rem auto;
+    }
+}
+
+/* Only photos, with or without a title: as large as the window allows */
+.content:has(> img):not(:has(> :not(h1, img, .empty))) {
+    max-width: none;
+}
+.content:has(> img):not(:has(> :not(h1, img, .empty))) > h1 {
+    text-align: center;
+}
+.content:has(> img):not(:has(> :not(h1, img, .empty))) > img {
+    float: none;
+    width: auto;
+    max-height: 78vh;
+    margin: 2rem auto;
+}
+.content:has(> img):not(:has(> :not(h1, img, .empty))) > h1 ~ img {
+    max-height: 66vh;
 }
 
 .entries {
@@ -159,7 +239,7 @@ h1 {
     line-height: 1.75rem;
     text-align: center;
     color: var(--color-primary);
-    font-weight: 800;
+    font-weight: 500;
 }
 .entries-list {
     font-family: var(--serif-font);
@@ -251,9 +331,8 @@ iframe::-webkit-scrollbar {
 .action-button:hover {
     background-color: var(--color-selected);
 }
-/* legacy .dropdown */
-.dropbtn {
-    display: none;
+/* Older pages still have these buttons. They do nothing now. */
+.dropdown,
+.toolbar {
+    visibility: hidden;
 }
-
-.toolbar { visibility: hidden; }
